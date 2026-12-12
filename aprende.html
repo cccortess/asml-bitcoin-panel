@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprende tu panel, paso a paso</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 20px 16px 40px; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; text-align: center; }
+  .sub { text-align: center; color: #94a3b8; margin: 6px 0 20px; }
+  .barra { height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+  .barra div { height: 100%; background: #4ade80; width: 0; transition: width .3s; }
+  .cuenta { text-align: center; color: #94a3b8; font-size: .9rem; margin-bottom: 16px; }
+  .tarjeta { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 24px 20px; min-height: 340px; }
+  .emoji { font-size: 3.2rem; text-align: center; }
+  h2 { font-size: 1.4rem; text-align: center; margin: 12px 0; }
+  p { font-size: 1.12rem; line-height: 1.65; margin-bottom: 14px; }
+  .ejemplo { background: #0f172a; border-left: 5px solid #facc15; border-radius: 10px; padding: 14px 16px; font-size: 1.05rem; line-height: 1.6; margin-bottom: 14px; }
+  .archivo { display: inline-block; background: #334155; border-radius: 8px; padding: 4px 10px; font-family: monospace; font-size: .95rem; margin-bottom: 14px; }
+  .reto { background: #14532d; border-radius: 10px; padding: 14px 16px; font-size: 1.05rem; line-height: 1.6; }
+  .botones { display: flex; gap: 12px; margin-top: 20px; }
+  button { flex: 1; padding: 16px; font-size: 1.1rem; font-weight: 700; border: none; border-radius: 999px; cursor: pointer; }
+  #anterior { background: #334155; color: #f1f5f9; }
+  #siguiente { background: #2563eb; color: #fff; }
+  button:disabled { opacity: .35; }
+  a.volver { display: block; text-align: center; color: #93c5fd; margin-top: 24px; font-size: 1.05rem; }
+  ol { margin: 0 0 14px 24px; font-size: 1.08rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧸 Aprende tu panel</h1>
+  <p class="sub">Explicado muy, muy fácil. Un paso cada vez.</p>
+  <div class="barra"><div id="progreso"></div></div>
+  <p class="cuenta" id="cuenta"></p>
+  <section class="tarjeta" id="tarjeta"></section>
+  <div class="botones">
+    <button id="anterior">← Atrás</button>
+    <button id="siguiente">Siguiente →</button>
+  </div>
+  <a class="volver" href="index.html">Ver mi panel ASML + Bitcoin</a>
+</main>
+<script>
+const pasos = [
+  { e:"👋", t:"¿Qué hiciste, Luis?",
+    p:"Hiciste una <b>página de internet</b>. Esa página mira dos precios: el de <b>ASML</b>, una empresa, y el de <b>Bitcoin</b>, una moneda de internet.",
+    ej:"Como un cartel en la pared que dice: «esto vale tanto, y hoy subió o bajó».",
+    reto:"Abre tu panel y mira los dos precios. ¿Cuál subió hoy?" },
+  { e:"📦", t:"GitHub es una caja grande",
+    p:"<b>GitHub</b> es un sitio de internet donde guardas tus cosas de programar. Como un trastero, pero en internet. Tu nombre allí es <b>cccortess</b>.",
+    ej:"Tú guardas juguetes en una caja. En GitHub guardas archivos, que son como hojas de papel con instrucciones.",
+    reto:"Entra en github.com/cccortess y mira tu caja." },
+  { e:"🗂️", t:"El repositorio es tu caja con nombre",
+    p:"Dentro de GitHub hiciste una caja llamada <b>asml-bitcoin-panel</b>. Esa caja se llama <b>repositorio</b>. Es pública: todo el mundo puede mirar dentro, pero solo tú puedes cambiar las cosas.",
+    ej:"Como una caja de cristal con tu nombre escrito fuera.",
+    archivo:"asml-bitcoin-panel" },
+  { e:"🪟", t:"index.html es la cara de la página",
+    p:"En tu caja hay un archivo llamado <b>index.html</b>. Ese archivo es la página que ves: el título, los colores y las dos tarjetas con los precios.",
+    ej:"Como el escaparate de una tienda: es lo que la gente ve desde la calle.",
+    archivo:"index.html",
+    reto:"Si cambias una palabra en index.html, la página cambia. Así de simple." },
+  { e:"🃏", t:"Dos tarjetas, dos precios",
+    p:"La página tiene <b>dos tarjetas</b>. Una para ASML y otra para Bitcoin. Cada tarjeta enseña tres cosas: el <b>precio</b>, si <b>subió o bajó</b>, y <b>cuándo</b> es el dato.",
+    ej:"Verde y flecha para arriba: subió. Rojo y flecha para abajo: bajó.",
+    reto:"Mira tu panel: ¿de qué color está cada tarjeta hoy?" },
+  { e:"✉️", t:"Bitcoin: preguntar cada minuto",
+    p:"Para saber el precio de Bitcoin, tu página <b>pregunta cada minuto</b> a un sitio llamado <b>CoinGecko</b>, que sabe el precio. CoinGecko contesta y tu página escribe el número nuevo.",
+    ej:"Como preguntar a un amigo: «¿cuánto vale ahora?» Y tu amigo contesta enseguida. Eso, cada minuto, sin cansarse.",
+    reto:"Deja el panel abierto un minuto y mira si el precio de Bitcoin se mueve." },
+  { e:"🚪", t:"ASML: una puerta cerrada",
+    p:"Con ASML hay un problema: el sitio que sabe su precio, <b>Yahoo Finance</b>, no deja que una página web le pregunte. La puerta está cerrada para páginas como la tuya.",
+    ej:"Como una tienda que no te deja entrar a preguntar el precio. Necesitas otro plan.",
+    reto:"¿Se te ocurre otro plan? Piensa… la respuesta viene en el siguiente paso." },
+  { e:"🧲", t:"datos.json es una notita en la nevera",
+    p:"El plan es una <b>notita</b>. El precio de ASML se escribe en un archivo pequeño llamado <b>datos.json</b>, y tu página lee la notita.",
+    ej:"Como dejar una nota en la nevera: «ASML vale 1.313,11». Quien pasa por la cocina, la lee.",
+    archivo:"datos.json" },
+  { e:"🤖", t:"Un robot cambia la notita",
+    p:"¿Y quién escribe la notita? Un <b>robot de GitHub</b>. Se despierta cada día a las <b>8:00</b> y a las <b>21:00</b>, pregunta el precio de ASML a Yahoo (a él sí le dejan), y cambia la notita.",
+    ej:"Como un ayudante que viene dos veces al día, mira el precio y actualiza la nota de la nevera. Tú no tienes que hacer nada.",
+    archivo:".github/workflows/actualizar-asml.yml" },
+  { e:"🏪", t:"GitHub Pages abre tu tienda",
+    p:"Tu caja está en GitHub, pero la gente necesita una <b>dirección</b> para ver la página. Eso lo hace <b>GitHub Pages</b>: convierte tu caja en una página con dirección propia.",
+    ej:"Tu dirección es cccortess.github.io/asml-bitcoin-panel. Como la dirección de tu casa, pero en internet.",
+    reto:"Manda tu dirección a un amigo y que abra tu panel en su móvil." },
+  { e:"🛠️", t:"Así se hace, paso a paso",
+    p:"Si un día quieres hacer otra página igual, estos son los pasos, en orden:",
+    lista:["Crear una cuenta en GitHub.",
+           "Crear un repositorio público, tu caja con nombre.",
+           "Crear el archivo index.html, la cara de la página.",
+           "Escribir dentro el título y las tarjetas.",
+           "Pedir el precio de Bitcoin a CoinGecko cada minuto.",
+           "Guardar el precio de ASML en la notita datos.json.",
+           "Crear el robot que cambia la notita a las 8:00 y a las 21:00.",
+           "Activar GitHub Pages para tener tu dirección."],
+    reto:"Ya hiciste todos estos pasos una vez. La segunda vez es más fácil." },
+  { e:"🎉", t:"¡Ya sabes cómo funciona!",
+    p:"Tu página pregunta por Bitcoin cada minuto. Un robot actualiza ASML dos veces al día. Y GitHub guarda todo y lo enseña al mundo.",
+    ej:"Eso es programar: dar instrucciones claras, paso a paso, y la máquina las hace por ti.",
+    reto:"Reto final: pide a Rosco que cambie un color o el título de tu panel, y mira cómo cambia tu página." }
+];
+
+let i = 0;
+const tarjeta = document.getElementById("tarjeta");
+function pintar() {
+  const s = pasos[i];
+  let html = `<div class="emoji">${s.e}</div><h2>${s.t}</h2><p>${s.p}</p>`;
+  if (s.lista) html += "<ol>" + s.lista.map(x => `<li>${x}</li>`).join("") + "</ol>";
+  if (s.ej) html += `<div class="ejemplo">💡 ${s.ej}</div>`;
+  if (s.archivo) html += `<div><span class="archivo">📄 ${s.archivo}</span></div>`;
+  if (s.reto) html += `<div class="reto">⭐ <b>Tu turno:</b> ${s.reto}</div>`;
+  tarjeta.innerHTML = html;
+  document.getElementById("cuenta").textContent = `Paso ${i + 1} de ${pasos.length}`;
+  document.getElementById("progreso").style.width = ((i + 1) / pasos.length * 100) + "%";
+  document.getElementById("anterior").disabled = i === 0;
+  document.getElementById("siguiente").textContent = i === pasos.length - 1 ? "Volver a empezar ↺" : "Siguiente →";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("anterior").onclick = () => { if (i > 0) { i--; pintar(); } };
+document.getElementById("siguiente").onclick = () => { i = i === pasos.length - 1 ? 0 : i + 1; pintar(); };
+pintar();
+</script>
+</body>
+</html>
