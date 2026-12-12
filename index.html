@@ -56,7 +56,7 @@
 
   <button id="actualizar">Actualizar</button>
   <p class="pie">Proyecto personal de aprendizaje de Luis, creado con ayuda de Rosco.<br>
-  Bitcoin en directo vía CoinGecko. ASML: último cierre conocido (ver nota en el README).</p>
+  Bitcoin en directo vía CoinGecko. ASML se actualiza solo a las 08:00 y a las 21:00.</p>
 
 <script>
 // ---------- Utilidades ----------
@@ -100,19 +100,24 @@ async function cargarBitcoin() {
 
 // ---------- ASML ----------
 // Yahoo Finance no permite leer sus datos desde una página web (CORS),
-// así que de momento mostramos el último cierre conocido.
-// Se actualiza a mano aquí abajo, o en el futuro con una GitHub Action.
+// así que una GitHub Action actualiza datos.json a las 08:00 y a las 21:00
+// y esta página lo lee. Si datos.json falla, se usa el último dato conocido.
 const ASML_ULTIMO = {
   precio: 1313.11,          // cierre del viernes 11 de diciembre de 2026
   cierreAnterior: 1247.01,  // cierre del jueves 10 de diciembre de 2026
   fecha: "viernes 11 de diciembre de 2026 (cierre Nasdaq)"
 };
 
-function cargarASML() {
-  const valor = ASML_ULTIMO.precio - ASML_ULTIMO.cierreAnterior;
-  const pct = (valor / ASML_ULTIMO.cierreAnterior) * 100;
-  pintar("asml", ASML_ULTIMO.precio, valor, pct,
-    `Último dato: ${ASML_ULTIMO.fecha} · Cierre anterior: ${fmtUSD(ASML_ULTIMO.cierreAnterior)}`);
+async function cargarASML() {
+  let d = ASML_ULTIMO;
+  try {
+    const r = await fetch("datos.json", { cache: "no-store" });
+    if (r.ok) d = await r.json();
+  } catch (e) { /* se queda el último dato conocido */ }
+  const valor = d.precio - d.cierreAnterior;
+  const pct = (valor / d.cierreAnterior) * 100;
+  pintar("asml", d.precio, valor, pct,
+    `Último dato: ${d.fecha} · Cierre anterior: ${fmtUSD(d.cierreAnterior)} · Se actualiza solo a las 08:00 y a las 21:00`);
 }
 
 // ---------- Arranque ----------

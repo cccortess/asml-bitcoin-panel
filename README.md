@@ -12,8 +12,11 @@ Proyecto personal de aprendizaje, creado con ayuda de Rosco.
   en dólares y euros, con la variación de las últimas 24 horas.
   Se actualiza solo cada minuto.
 - **ASML**: Yahoo Finance no permite leer sus datos desde una página
-  web (bloqueo CORS), así que de momento se muestra el último cierre
-  conocido, guardado en `index.html` en la constante `ASML_ULTIMO`.
+  web (bloqueo CORS), así que una GitHub Action
+  (`.github/workflows/actualizar-asml.yml`) ejecuta
+  `scripts/actualizar_asml.py` a las 08:00 y a las 21:00, hora de
+  Madrid, guarda el precio en `datos.json` y la página lo lee.
+  También se puede lanzar a mano desde la pestaña Actions del repo.
 
 ## Cómo verlo
 
@@ -22,8 +25,8 @@ activado, también se puede ver en la dirección de GitHub Pages del repo.
 
 ## Ideas para seguir
 
-- [ ] Una GitHub Action programada que actualice el dato de ASML sola
-      (por ejemplo a las 08:00 y a las 21:00, como los informes diarios).
+- [x] Una GitHub Action programada que actualice el dato de ASML sola
+      a las 08:00 y a las 21:00, como los informes diarios.
 - [ ] Histórico corto de los informes de las 08:00 y las 21:00.
 - [ ] Gráfico de los últimos días.
 - [ ] Alertas cuando ASML o Bitcoin se muevan más de un % en un día.
