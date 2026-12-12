@@ -1,0 +1,44 @@
+name: Actualizar ASML
+
+on:
+  schedule:
+    - cron: "0 6,7,19,20 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar que en Madrid son las 08:00 o las 21:00
+        id: hora
+        run: |
+          HORA=$(TZ=Europe/Madrid date +%H)
+          if [ "$HORA" = "08" ] || [ "$HORA" = "21" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "toca=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "toca=false" >> "$GITHUB_OUTPUT"
+            echo "En Madrid son las $HORA, no toca actualizar."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.hora.outputs.toca == 'true'
+
+      - name: Obtener el precio de ASML y guardar datos.json
+        if: steps.hora.outputs.toca == 'true'
+        run: python3 scripts/actualizar_asml.py
+
+      - name: Subir el dato nuevo si ha cambiado
+        if: steps.hora.outputs.toca == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios, nada que subir."
+          else
+            git commit -m "Actualizar precio de ASML"
+            git push
+          fi
