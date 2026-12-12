@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo se hizo index.html, paso a paso</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 20px 16px 40px; }
+  main { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 1.55rem; text-align: center; }
+  .sub { text-align: center; color: #94a3b8; margin: 6px 0 20px; }
+  .barra { height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+  .barra div { height: 100%; background: #60a5fa; width: 0; transition: width .3s; }
+  .cuenta { text-align: center; color: #94a3b8; font-size: .9rem; margin-bottom: 16px; }
+  .tarjeta { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 24px 20px; min-height: 380px; }
+  .emoji { font-size: 2.8rem; text-align: center; }
+  h2 { font-size: 1.35rem; text-align: center; margin: 10px 0 14px; }
+  p { font-size: 1.08rem; line-height: 1.65; margin-bottom: 14px; }
+  pre { background: #020617; border: 1px solid #334155; border-radius: 12px; padding: 14px; overflow-x: auto; font-size: .88rem; line-height: 1.55; margin-bottom: 14px; color: #a5f3fc; }
+  .idea { background: #0f172a; border-left: 5px solid #60a5fa; border-radius: 10px; padding: 14px 16px; font-size: 1.02rem; line-height: 1.6; margin-bottom: 14px; }
+  .reto { background: #14532d; border-radius: 10px; padding: 14px 16px; font-size: 1.02rem; line-height: 1.6; }
+  .botones { display: flex; gap: 12px; margin-top: 20px; }
+  button { flex: 1; padding: 16px; font-size: 1.1rem; font-weight: 700; border: none; border-radius: 999px; cursor: pointer; }
+  #anterior { background: #334155; color: #f1f5f9; }
+  #siguiente { background: #2563eb; color: #fff; }
+  button:disabled { opacity: .35; }
+  a.volver { display: block; text-align: center; color: #93c5fd; margin-top: 24px; font-size: 1.05rem; }
+  code { background: #334155; border-radius: 6px; padding: 1px 6px; font-size: .95em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧩 Cómo se hizo index.html</h1>
+  <p class="sub">Paso a paso, con el código de verdad de tu panel.</p>
+  <div class="barra"><div id="progreso"></div></div>
+  <p class="cuenta" id="cuenta"></p>
+  <section class="tarjeta" id="tarjeta"></section>
+  <div class="botones">
+    <button id="anterior">← Atrás</button>
+    <button id="siguiente">Siguiente →</button>
+  </div>
+  <a class="volver" href="index.html">Ver mi panel ASML + Bitcoin</a>
+  <a class="volver" href="aprende.html">La versión muy, muy fácil</a>
+</main>
+<script>
+const pasos = [
+  { e:"🏠", t:"Una página tiene 3 oficios",
+    p:"Tu <code>index.html</code> mezcla tres lenguajes, como una casa con tres trabajos distintos. <b>HTML</b> pone las paredes: qué cosas hay. <b>CSS</b> pinta y decora: colores, tamaños, esquinas redondas. <b>JavaScript</b> hace que la casa se mueva: pide precios y los escribe.",
+    idea:"Truco para recordarlo: HTML = qué hay. CSS = cómo se ve. JavaScript = qué hace." },
+  { e:"🦴", t:"Paso 1: el esqueleto",
+    p:"Todo empieza igual en casi todas las páginas. La primera línea avisa: «esto es HTML». Después viene la cabeza, <code>&lt;head&gt;</code>, con cosas que no se ven, y el cuerpo, <code>&lt;body&gt;</code>, con lo que sí se ve.",
+    codigo:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Panel ASML + Bitcoin</title>\n</head>\n<body>\n  ... aquí va lo que se ve ...\n</body>\n</html>",
+    idea:"<code>charset</code> hace que las tildes y la ñ se vean bien. <code>viewport</code> hace que la página se adapte al móvil. <code>title</code> es el nombre que sale en la pestaña del navegador." },
+  { e:"🃏", t:"Paso 2: las dos tarjetas",
+    p:"En el cuerpo pusimos un título y dos tarjetas, una para ASML y otra para Bitcoin. Cada tarjeta tiene huecos con nombre propio, el <code>id</code>, para poder escribir dentro después.",
+    codigo:"<h1>📈 Panel ASML + Bitcoin</h1>\n\n<section class=\"card\">\n  <div class=\"nombre\">BITCOIN · BTC</div>\n  <div class=\"precio\" id=\"btc-precio\">—</div>\n  <div class=\"variacion\" id=\"btc-variacion\">Cargando…</div>\n  <p class=\"detalle\" id=\"btc-detalle\"></p>\n</section>",
+    idea:"El <code>id=\"btc-precio\"</code> es como ponerle una etiqueta a una caja: «aquí va el precio de Bitcoin». Al principio pone «—» y «Cargando…» porque aún no sabemos el precio.",
+    reto:"Abre tu panel y fíjate: durante un segundo se ve «Cargando…». Eso es este paso." },
+  { e:"🎨", t:"Paso 3: pintar con CSS",
+    p:"El CSS vive dentro de <code>&lt;style&gt;</code> en la cabeza. Cada regla dice: «a esto, píntalo así». Elegimos fondo oscuro, letras claras y tarjetas un poco más claras que el fondo, para que se distingan.",
+    codigo:"body {\n  background: #0f172a;   /* fondo azul muy oscuro */\n  color: #f1f5f9;        /* letras casi blancas */\n  font-family: system-ui, sans-serif;\n}\n.card {\n  background: #1e293b;\n  border-radius: 16px;   /* esquinas redondas */\n  padding: 20px;         /* aire por dentro */\n}\n.precio { font-size: 2.2rem; font-weight: 700; }",
+    idea:"Los colores se escriben con códigos como <code>#0f172a</code>. Es como mezclar pintura con números: cada par de cifras es cuánto rojo, verde y azul lleva." },
+  { e:"📱", t:"Paso 4: que se adapte a la pantalla",
+    p:"En el móvil, las tarjetas van una debajo de otra. En una pantalla ancha, una al lado de la otra. Eso lo hace una rejilla, <code>grid</code>, y una regla especial llamada <code>@media</code>: «si la pantalla es ancha, cambia».",
+    codigo:".grid { display: grid; gap: 16px; }\n@media (min-width: 640px) {\n  .grid { grid-template-columns: 1fr 1fr; }\n}",
+    idea:"<code>1fr 1fr</code> significa dos columnas iguales, como partir una pizza en dos mitades exactas.",
+    reto:"Si tienes ordenador, abre tu panel y haz la ventana estrecha y ancha. Mira cómo las tarjetas se mueven solas." },
+  { e:"🚦", t:"Paso 5: verde si sube, rojo si baja",
+    p:"Preparamos dos clases de color, como dos semáforos. Todavía no sabemos si el precio subirá o bajará, pero dejamos los dos colores listos para usarlos luego.",
+    codigo:".sube { color: #4ade80; }  /* verde */\n.baja { color: #f87171; }  /* rojo */",
+    idea:"Una <code>class</code> es como una pegatina: se la pones a algo y toma ese aspecto. El JavaScript pondrá la pegatina verde o la roja según el precio." },
+  { e:"🧮", t:"Paso 6: ayudantes para escribir números",
+    p:"Ya empieza el JavaScript, dentro de <code>&lt;script&gt;</code>. Primero hicimos tres ayudantes pequeños: uno escribe dólares bonitos, otro euros, y otro porcentajes con su signo + o −.",
+    codigo:"const fmtUSD = n => n.toLocaleString(\"es-ES\", {\n  style: \"currency\", currency: \"USD\"\n});\nconst fmtPct = n => (n >= 0 ? \"+\" : \"\")\n  + n.toFixed(2).replace(\".\", \",\") + \" %\";",
+    idea:"<code>1313.11</code> a secas es feo. El ayudante lo convierte en <code>1.313,11 US$</code>, como lo escribimos en España: punto para los miles y coma para los decimales." },
+  { e:"🖌️", t:"Paso 7: la función que pinta una tarjeta",
+    p:"Como las dos tarjetas se rellenan igual, hicimos una función llamada <code>pintar</code> y la usamos dos veces. Recibe el precio, cuánto cambió y un texto de detalle, y lo escribe todo en su sitio.",
+    codigo:"function pintar(prefijo, precio, valor, pct, detalle) {\n  document.getElementById(prefijo + \"-precio\")\n    .textContent = fmtUSD(precio);\n  const flecha = pct >= 0 ? \"▲ Sube\" : \"▼ Baja\";\n  // ... y pone la clase \"sube\" o \"baja\" ...\n}",
+    idea:"<code>document.getElementById</code> significa: «busca en la página la caja con esta etiqueta». Y <code>pct >= 0 ? ... : ...</code> es una pregunta corta: «¿es mayor o igual que cero? Entonces esto; si no, lo otro»." },
+  { e:"✉️", t:"Paso 8: preguntar el precio de Bitcoin",
+    p:"Para Bitcoin usamos <code>fetch</code>, que es como mandar una carta y esperar la respuesta. La dirección es de CoinGecko, un sitio que sabe el precio y deja preguntar gratis, sin clave.",
+    codigo:"async function cargarBitcoin() {\n  const r = await fetch(\n    \"https://api.coingecko.com/api/v3/simple/price\" +\n    \"?ids=bitcoin&vs_currencies=usd,eur\" +\n    \"&include_24hr_change=true\"\n  );\n  const d = (await r.json()).bitcoin;\n  // d.usd es el precio en dólares\n}",
+    idea:"<code>await</code> significa «espera a que llegue la respuesta». La respuesta viene en formato JSON, que es como una ficha ordenada: precio en dólares, precio en euros, cambio en 24 horas…" },
+  { e:"➗", t:"Paso 9: las cuentas de la subida",
+    p:"CoinGecko nos da el precio de ahora y el porcentaje que cambió en 24 horas. Con eso calculamos cuántos dólares subió o bajó, haciendo la cuenta al revés.",
+    codigo:"const pct = d.usd_24h_change;\nconst valor = d.usd - d.usd / (1 + pct / 100);",
+    idea:"Ejemplo fácil: si algo vale 110 y subió un 10 %, antes valía 100. La diferencia, 10, es lo que subió. Eso mismo hace esa línea, pero con números grandes." },
+  { e:"🧲", t:"Paso 10: ASML y la notita",
+    p:"ASML es distinto: Yahoo no deja que la página le pregunte, así que la página lee la notita <code>datos.json</code> que el robot actualiza a las 8:00 y a las 21:00. Y si la notita falla, usa el último precio conocido, guardado en el propio código.",
+    codigo:"const ASML_ULTIMO = {\n  precio: 1313.11,\n  cierreAnterior: 1247.01\n};\n\ntry {\n  const r = await fetch(\"datos.json\");\n  if (r.ok) d = await r.json();\n} catch (e) { /* se queda el último dato */ }",
+    idea:"<code>try / catch</code> significa: «inténtalo, y si sale mal, no te rompas: haz el plan B». Como llevar paraguas por si llueve.",
+    reto:"La subida de ASML se calcula igual que en el paso 9: precio menos cierre anterior. ¿Cuánto es 1.313,11 − 1.247,01?" },
+  { e:"🔘", t:"Paso 11: el botón y el reloj",
+    p:"Al final del todo, tres órdenes ponen la página en marcha: cargar los precios al abrir, recargar al tocar el botón «Actualizar», y repetir la pregunta de Bitcoin cada minuto sin que toques nada.",
+    codigo:"function actualizar() {\n  cargarBitcoin();\n  cargarASML();\n}\ndocument.getElementById(\"actualizar\")\n  .addEventListener(\"click\", actualizar);\nactualizar();\nsetInterval(cargarBitcoin, 60000); // cada minuto",
+    idea:"<code>60000</code> son milisegundos: 60.000 milisegundos = 60 segundos = 1 minuto. <code>setInterval</code> es un despertador que suena una y otra vez." },
+  { e:"🎉", t:"¡Y así se hizo tu index.html!",
+    p:"Repasemos el orden, como una receta: esqueleto, tarjetas con etiquetas, pintura CSS, que se adapte a la pantalla, colores verde y rojo, ayudantes de números, función que pinta, preguntar a CoinGecko, hacer las cuentas, leer la notita de ASML, y el botón con el reloj.",
+    idea:"Ningún paso es difícil por separado. Programar es eso: partir un problema grande en pasos pequeños y hacerlos en orden.",
+    reto:"Reto final: pide a Rosco un cambio pequeño, por ejemplo el fondo de otro color o un título distinto, y mira qué línea del código cambia." }
+];
+
+let i = 0;
+const tarjeta = document.getElementById("tarjeta");
+function escapar(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function pintar() {
+  const s = pasos[i];
+  let html = `<div class="emoji">${s.e}</div><h2>${s.t}</h2><p>${s.p}</p>`;
+  if (s.codigo) html += `<pre>${escapar(s.codigo)}</pre>`;
+  if (s.idea) html += `<div class="idea">💡 ${s.idea}</div>`;
+  if (s.reto) html += `<div class="reto">⭐ <b>Tu turno:</b> ${s.reto}</div>`;
+  tarjeta.innerHTML = html;
+  document.getElementById("cuenta").textContent = `Paso ${i + 1} de ${pasos.length}`;
+  document.getElementById("progreso").style.width = ((i + 1) / pasos.length * 100) + "%";
+  document.getElementById("anterior").disabled = i === 0;
+  document.getElementById("siguiente").textContent = i === pasos.length - 1 ? "Volver a empezar ↺" : "Siguiente →";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("anterior").onclick = () => { if (i > 0) { i--; pintar(); } };
+document.getElementById("siguiente").onclick = () => { i = i === pasos.length - 1 ? 0 : i + 1; pintar(); };
+pintar();
+</script>
+</body>
+</html>
