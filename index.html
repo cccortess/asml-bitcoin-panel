@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel ASML + Bitcoin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0f172a; color: #f1f5f9;
+    min-height: 100vh; padding: 24px 16px;
+  }
+  h1 { font-size: 1.5rem; text-align: center; margin-bottom: 4px; }
+  .sub { text-align: center; color: #94a3b8; font-size: .9rem; margin-bottom: 24px; }
+  .grid { display: grid; gap: 16px; max-width: 720px; margin: 0 auto; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card {
+    background: #1e293b; border: 1px solid #334155;
+    border-radius: 16px; padding: 20px;
+  }
+  .nombre { font-size: 1rem; color: #94a3b8; letter-spacing: .05em; }
+  .precio { font-size: 2.2rem; font-weight: 700; margin: 8px 0 4px; }
+  .variacion { font-size: 1.1rem; font-weight: 600; }
+  .sube { color: #4ade80; }
+  .baja { color: #f87171; }
+  .detalle { color: #94a3b8; font-size: .85rem; margin-top: 12px; line-height: 1.5; }
+  button {
+    display: block; margin: 24px auto 0; padding: 12px 28px;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    background: #2563eb; color: #fff; border: none; border-radius: 999px;
+  }
+  button:active { background: #1d4ed8; }
+  .pie { text-align: center; color: #64748b; font-size: .8rem; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <h1>📈 Panel ASML + Bitcoin</h1>
+  <p class="sub">Precio, subida o bajada del día y hora del último dato</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="nombre">ASML · NASDAQ</div>
+      <div class="precio" id="asml-precio">—</div>
+      <div class="variacion" id="asml-variacion">Cargando…</div>
+      <p class="detalle" id="asml-detalle"></p>
+    </section>
+
+    <section class="card">
+      <div class="nombre">BITCOIN · BTC</div>
+      <div class="precio" id="btc-precio">—</div>
+      <div class="variacion" id="btc-variacion">Cargando…</div>
+      <p class="detalle" id="btc-detalle"></p>
+    </section>
+  </div>
+
+  <button id="actualizar">Actualizar</button>
+  <p class="pie">Proyecto personal de aprendizaje de Luis, creado con ayuda de Rosco.<br>
+  Bitcoin en directo vía CoinGecko. ASML: último cierre conocido (ver nota en el README).</p>
+
+<script>
+// ---------- Utilidades ----------
+const fmtUSD = n => n.toLocaleString("es-ES", {
+  style: "currency", currency: "USD", minimumFractionDigits: 2
+});
+const fmtEUR = n => n.toLocaleString("es-ES", {
+  style: "currency", currency: "EUR", minimumFractionDigits: 2
+});
+const fmtPct = n => (n >= 0 ? "+" : "") + n.toFixed(2).replace(".", ",") + " %";
+const hora = fecha => fecha.toLocaleString("es-ES", {
+  day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+});
+
+function pintar(prefijo, precio, variacionValor, variacionPct, detalle) {
+  document.getElementById(prefijo + "-precio").textContent = fmtUSD(precio);
+  const el = document.getElementById(prefijo + "-variacion");
+  const flecha = variacionPct >= 0 ? "▲ Sube" : "▼ Baja";
+  el.textContent = `${flecha} ${fmtUSD(Math.abs(variacionValor))} (${fmtPct(variacionPct)})`;
+  el.className = "variacion " + (variacionPct >= 0 ? "sube" : "baja");
+  document.getElementById(prefijo + "-detalle").textContent = detalle;
+}
+
+// ---------- Bitcoin: en directo desde CoinGecko (gratis, sin clave) ----------
+async function cargarBitcoin() {
+  try {
+    const r = await fetch(
+      "https://api.coingecko.com/api/v3/simple/price" +
+      "?ids=bitcoin&vs_currencies=usd,eur" +
+      "&include_24hr_change=true&include_last_updated_at=true"
+    );
+    const d = (await r.json()).bitcoin;
+    const pct = d.usd_24h_change;
+    const valor = d.usd - d.usd / (1 + pct / 100); // variación en $ de las últimas 24 h
+    pintar("btc", d.usd, valor, pct,
+      `En euros: ${fmtEUR(d.eur)} · Último dato: ${hora(new Date(d.last_updated_at * 1000))} · Variación de 24 h`);
+  } catch (e) {
+    document.getElementById("btc-variacion").textContent = "Sin conexión con CoinGecko";
+  }
+}
+
+// ---------- ASML ----------
+// Yahoo Finance no permite leer sus datos desde una página web (CORS),
+// así que de momento mostramos el último cierre conocido.
+// Se actualiza a mano aquí abajo, o en el futuro con una GitHub Action.
+const ASML_ULTIMO = {
+  precio: 1313.11,          // cierre del viernes 11 de diciembre de 2026
+  cierreAnterior: 1247.01,  // cierre del jueves 10 de diciembre de 2026
+  fecha: "viernes 11 de diciembre de 2026 (cierre Nasdaq)"
+};
+
+function cargarASML() {
+  const valor = ASML_ULTIMO.precio - ASML_ULTIMO.cierreAnterior;
+  const pct = (valor / ASML_ULTIMO.cierreAnterior) * 100;
+  pintar("asml", ASML_ULTIMO.precio, valor, pct,
+    `Último dato: ${ASML_ULTIMO.fecha} · Cierre anterior: ${fmtUSD(ASML_ULTIMO.cierreAnterior)}`);
+}
+
+// ---------- Arranque ----------
+function actualizar() { cargarBitcoin(); cargarASML(); }
+document.getElementById("actualizar").addEventListener("click", actualizar);
+actualizar();
+setInterval(cargarBitcoin, 60000); // Bitcoin se refresca solo cada minuto
+</script>
+</body>
+</html>
